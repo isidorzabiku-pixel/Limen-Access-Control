@@ -331,7 +331,7 @@
     <span class="k">{{ t("Usata da") }}</span><span>{{ t("%(n)s telefoni · %(m)s tessere DESFire", n=chiave_impianto.telefoni, m=chiave_impianto.tessere) }}</span>
   </div>
   <details style="margin-top:1rem">
-    <summary class="button danger" style="display:inline-block">{{ t("Rigenera…") }}</summary>
+    <summary class="ghost danger">{{ t("Rigenera…") }}</summary>
     <form method="post" action="/sistema/chiave/rigenera" style="margin-top:.9rem; display:grid; gap:.7rem; max-width:22rem">
       <label style="display:grid; gap:.3rem; font-size:.85rem">{{ t("Scrivi RIGENERA per confermare") }}
         <input name="conferma" required pattern="RIGENERA" autocomplete="off"></label>

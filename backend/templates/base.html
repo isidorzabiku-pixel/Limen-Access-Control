@@ -494,6 +494,8 @@
     }
     summary.ghost::-webkit-details-marker { display:none; }
     summary.ghost:hover { color: var(--text); border-color: var(--muted); }
+    summary.ghost.danger { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+    summary.ghost.danger:hover { background: rgba(239,68,68,0.26); }
     .row-actions { display:flex; gap:0.4rem; flex-wrap:wrap; justify-content:flex-end; align-items:flex-start; }
     .row-actions details { flex: 0 0 auto; }
     .row-actions details[open] { flex: 1 1 100%; order: 99; }
