@@ -140,10 +140,10 @@ def list_events(since: Optional[datetime] = None, gate_id: Optional[int] = None,
     if since:
         qs = qs.filter(Evento.timestamp >= since.replace(tzinfo=None))
     if gate_id:
-        qs = qs.filter(Evento.varco_id == gate_id)
+        qs = qs.filter(Evento.varco_id == gate_id, Evento.varco_nome.is_(None))
     out = []
     for e in qs.order_by(Evento.id.desc()).limit(max(1, min(limit, 1000))):
-        out.append({"id": e.id, "timestamp": e.timestamp.isoformat() + "Z", "gate": e.varco.nome if e.varco else e.varco_nome,
+        out.append({"id": e.id, "timestamp": e.timestamp.isoformat() + "Z", "gate": e.nome_varco or None,
                     "result": RISULTATI.get(e.esito.value, e.esito.value), "badge": e.media_codice, "person_id": e.persona_id})
     return out
 

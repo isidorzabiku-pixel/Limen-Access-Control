@@ -1162,6 +1162,7 @@
  "attiva · ancora %(p1)s min": "active · %(p1)s min left",
  "attivo": "active",
  "avanti di %(durata)s": "ahead by %(durata)s",
+ "%(nome)s è stata eliminata.": "%(nome)s has been deleted.",
  "avvisi": "warnings",
  "avviso": "warning",
  "azione dell'ingresso": "input action",

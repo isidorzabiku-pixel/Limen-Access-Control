@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from database import get_db
-from auth import require_login, require_admin, hash_password, verify_password
+from auth import require_login, require_admin, hash_password, verify_password, login_user
 from models import (
     ApiAccount,
     Persona, Gruppo, AccessMedia, Varco, FasciaOraria, FasciaOrariaRiga, Policy, Evento,
@@ -160,7 +160,7 @@ SCADENZA_ALLARMI_ORE = 72
 
 
 def _titolo_allarme(e: Evento) -> str:
-    nome = e.varco.nome if e.varco else (e.varco_nome or "—")   # varco eliminato: i passaggi restano con il suo nome
+    nome = e.nome_varco or "—"   # varco eliminato: i passaggi restano con il suo nome
     if e.esito in (EsitoEvento.concesso, EsitoEvento.negato_anti_passback):
         return t("Allarme anti-passback: %(nome)s", nome=nome)
     etichetta, _ = ESITO_INFO.get(e.esito, (e.esito.value, "err"))
@@ -242,7 +242,7 @@ def _calcola_alert(db: Session, con_avvisi: bool = False):
     )
     for e in allarmi:
         etichetta, _ = ESITO_INFO.get(e.esito, (e.esito.value, "err"))
-        chi = f" · {e.persona.nome} {e.persona.cognome}" if e.persona else ""
+        chi = f" · {e.nome_persona}" if e.nome_persona else ""
         alert.append({
             "livello": "warning",
             "titolo": _titolo_allarme(e),
@@ -908,7 +908,7 @@ def lista_varchi(request: Request, db: Session = Depends(get_db)):
         varco_aperto = next((v for v in varchi if v.id == int(apri)), None)
     if varco_aperto:
         ultimi_passaggi = (
-            db.query(Evento).filter(Evento.varco_id == varco_aperto.id)
+            db.query(Evento).filter(Evento.varco_id == varco_aperto.id, Evento.varco_nome == None)  # noqa: E711
             .order_by(Evento.timestamp.desc(), Evento.id.desc()).limit(5).all()
         )
     scheda = request.query_params.get("scheda")
@@ -944,7 +944,7 @@ def lista_varchi(request: Request, db: Session = Depends(get_db)):
          "n_policy_varco": db.query(Policy).filter(Policy.varchi.any(Varco.id == varco_aperto.id)).count() if varco_aperto else 0,
          "n_policy_orfane": sum(1 for p in db.query(Policy).filter(Policy.varchi.any(Varco.id == varco_aperto.id)).all() if len(p.varchi) == 1) if varco_aperto else 0,
          "policy_varco": [p.nome or t("Regola #%(id)s", id=p.id) for p in db.query(Policy).filter(Policy.varchi.any(Varco.id == varco_aperto.id)).order_by(Policy.nome).all()] if varco_aperto else [],
-         "n_eventi_varco": db.query(Evento).filter(Evento.varco_id == varco_aperto.id).count() if varco_aperto else 0},
+         "n_eventi_varco": db.query(Evento).filter(Evento.varco_id == varco_aperto.id, Evento.varco_nome.is_(None)).count() if varco_aperto else 0},
     )
 
 
@@ -1302,7 +1302,7 @@ def elimina_varco(request: Request, varco_id: int, db: Session = Depends(get_db)
         if not p.varchi:           # la regola resta, incompleta (nessun varco): non concede niente finche' non la si completa o la si elimina
             n_policy += 1
     # I passaggi NON si toccano: restano in Monitoraggio e Log, con il nome che il varco aveva.
-    n_eventi = db.query(Evento).filter(Evento.varco_id == v.id).update({Evento.varco_nome: nome}, synchronize_session=False)
+    n_eventi = db.query(Evento).filter(Evento.varco_id == v.id, Evento.varco_nome == None).update({Evento.varco_nome: nome}, synchronize_session=False)  # noqa: E711
     db.delete(v)                   # porta via anche le vecchie richieste di apertura (cascade)
     db.commit()
     presenza.dimentica(varco_id)
@@ -2623,6 +2623,7 @@ def cambia_password_propria(
     user.password_hash = hash_password(nuova_password)
     user.password_predefinita = False
     db.commit()
+    login_user(request, user)      # le altre sessioni si chiudono, questa resta
     registra_log(db, t("Password cambiata da %(username)s", username=user.username), categoria="auth")
     return RedirectResponse("/sistema?password=ok", status_code=303)
 
@@ -2672,6 +2673,8 @@ def reimposta_password_utente(request: Request, user_id: int, nuova_password: st
         target.password_hash = hash_password(nuova_password)
         target.password_predefinita = False
         db.commit()
+        if target.id == admin.id:
+            login_user(request, target)
         registra_log(db, t("Password di '%(username)s' reimpostata da %(username2)s", username=target.username, username2=admin.username), livello="warning", categoria="utenti")
     return RedirectResponse("/sistema?utente=password_reimpostata", status_code=303)
 

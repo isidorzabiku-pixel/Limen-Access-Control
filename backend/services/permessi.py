@@ -155,14 +155,14 @@ def spiega_evento(db: Session, evento: Evento) -> dict:
     """
     esito = evento.esito
     persona = evento.persona
-    varco = evento.varco
+    varco = evento.varco_attuale
     quando_locale = tempo.utc_a_locale(evento.timestamp)
     quando_txt = t("%(giorno)s %(data)s alle %(ora)s", giorno=GIORNI_BREVI[quando_locale.weekday()],
                    data=quando_locale.strftime("%d/%m"), ora=quando_locale.strftime("%H:%M"))
     out = {"titolo": "", "righe": [], "suggerimento": "", "persona_id": persona.id if persona else None,
            "codice_da_assegnare": None}
-    nome_persona = f"{persona.nome} {persona.cognome}" if persona else t("la persona")
-    nome_varco = varco.nome if varco else t("il varco")
+    nome_persona = evento.nome_persona or t("la persona")
+    nome_varco = evento.nome_varco or t("il varco")
 
     if esito == EsitoEvento.concesso:
         out["titolo"] = t("Accesso consentito")
@@ -232,7 +232,8 @@ def spiega_evento(db: Session, evento: Evento) -> dict:
         return out
 
     if persona is None:
-        out["righe"].append(t("La credenziale non risulta associata a nessuna persona."))
+        out["righe"].append(t("%(nome)s è stata eliminata.", nome=evento.persona_nome) if evento.persona_nome
+                            else t("La credenziale non risulta associata a nessuna persona."))
         return out
 
     # Da qui: esiti che dipendono dalla persona. Si descrive la situazione di oggi.

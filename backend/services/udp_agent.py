@@ -58,21 +58,23 @@ pagina Varchi; non esiste nessun broadcast.
     SU   (slave -> master, con coda e conferma) stato di un'uscita acceso/spento:
          "SU|varco|ts|indice|0/1|seq|ts_evento"
     UC   (master -> UN slave, unicast, come AP) comando a un'uscita dal pannello:
-         "UC|varco|ts|indice|i" impulso, "1" accendi, "0" spegni
+         "UC|varco|ts|indice|i|codice" impulso, "1" accendi, "0" spegni
 
 Formato dei pacchetti piccoli (tutto tranne la cache): testo semplice
 "TIPO|VARCO_ID|TS|campo1|campo2|...|HMAC", HMAC-SHA256 troncato a 16 byte (32
 caratteri hex) calcolato sulla parte a sinistra dell'ultimo "|", con chiave
 l'api_key del varco. TS è un timestamp unix: i pacchetti più vecchi di
-FINESTRA_REPLAY_SEC vengono scartati (mitigazione replay — non perfetta, ma
-adeguata alla minaccia reale: non vogliamo che un pacchetto "apri" catturato
-in chiaro sulla rete possa essere rispedito più tardi per riaprire il varco).
+FINESTRA_REPLAY_SEC vengono scartati. Dal firmware 2026.12.22, dentro la finestra
+lo slave esegue ogni comando una volta sola (ne ricorda la firma): per questo AP e
+UC finiscono con un codice casuale, così due comandi veri non sono mai uguali. I
+firmware precedenti ignorano il codice.
 
 La cache usa invece un JSON per la struttura (più comodo per un elenco di
 badge), con la stessa idea: payload_json + "\\n" + hmac_hex(payload_json).
 """
 import re
 import hmac
+import secrets
 import time
 import json
 import socket
@@ -229,7 +231,7 @@ def invia_apri(varco: Varco) -> bool:
     """
     if not varco.ip_address:
         return False
-    corpo = _impacchetta_piccolo(["AP", varco.id, int(time.time()), varco.apertura_durata_sec])
+    corpo = _impacchetta_piccolo(["AP", varco.id, int(time.time()), varco.apertura_durata_sec, secrets.token_hex(4)])   # codice monouso: vedi FINESTRA_REPLAY_SEC
     pacchetto = corpo + b"|" + _firma(corpo, varco.api_key).encode()
     try:
         _socket_invio().sendto(pacchetto, (varco.ip_address, PORTA_SLAVE))
@@ -298,7 +300,7 @@ def invia_comando_uscita(varco: Varco, indice: int, azione: str) -> bool:
     azione: "i" impulso (per il suo tempo), "1" accendi, "0" spegni."""
     if not varco.ip_address or azione not in ("i", "1", "0"):
         return False
-    corpo = _impacchetta_piccolo(["UC", varco.id, int(time.time()), indice, azione])
+    corpo = _impacchetta_piccolo(["UC", varco.id, int(time.time()), indice, azione, secrets.token_hex(4)])
     pacchetto = corpo + b"|" + _firma(corpo, varco.api_key).encode()
     try:
         _socket_invio().sendto(pacchetto, (varco.ip_address, PORTA_SLAVE))

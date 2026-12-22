@@ -62,9 +62,9 @@
   {% set etichetta, _classe = esito_info.get(e.esito, (e.esito.value, 'err')) %}
   <div class="alert-row">
     <div class="alert-main">
-      <div class="alert-title">{{ e.varco.nome if e.varco else (e.varco_nome or '—') }} &middot; {{ etichetta }}</div>
+      <div class="alert-title">{{ e.nome_varco or '—' }} &middot; {{ etichetta }}</div>
       <div class="muted alert-time">
-        {{ e.timestamp|ora }}{% if e.persona %} &middot; {{ e.persona.nome }} {{ e.persona.cognome }}{% endif %}
+        {{ e.timestamp|ora }}{% if e.nome_persona %} &middot; {{ e.nome_persona }}{% endif %}
         {{ t("· gestito da %(p1)s il %(p2)s", p1=e.gestito_da or '-', p2=e.gestito_at|ora) }}
       </div>
     </div>

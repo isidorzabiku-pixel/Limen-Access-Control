@@ -17,7 +17,7 @@ riusabile su più persone/gruppi senza doverla ricreare.
 """
 from datetime import datetime
 from sqlalchemy import (
-    Column, Integer, BigInteger, String, Boolean, Date, DateTime, ForeignKey, Text, Time, Enum, Table
+    Column, Integer, BigInteger, String, Boolean, Date, DateTime, ForeignKey, Text, Time, Enum, Table, event
 )
 from sqlalchemy.orm import relationship
 import enum
@@ -377,9 +377,35 @@ class Evento(Base):
 
     # Nome del varco al momento dell'eliminazione: i passaggi restano nel registro anche se il varco non esiste piu'.
     varco_nome = Column(String(100), nullable=True)
+    # Come sopra per la persona eliminata (vedi _conserva_passaggi): il passaggio non punta piu' a nessuno, ma il nome resta.
+    persona_nome = Column(String(201), nullable=True)
 
     varco = relationship("Varco", back_populates="eventi")
     persona = relationship("Persona")
+
+    @property
+    def varco_attuale(self):
+        """Il varco, se esiste ancora. Un varco nuovo con lo stesso numero di uno eliminato non e' quello del passaggio."""
+        return None if self.varco_nome else self.varco
+
+    @property
+    def nome_varco(self) -> str:
+        return self.varco_nome or (self.varco.nome if self.varco else "")
+
+    @property
+    def nome_persona(self) -> str:
+        return self.persona_nome or (f"{self.persona.nome} {self.persona.cognome}" if self.persona else "")
+
+
+@event.listens_for(Persona, "before_delete")
+def _conserva_passaggi(_mapper, conn, persona):
+    """Persona eliminata (da qualunque pagina): i suoi passaggi tengono il nome e si staccano dal suo numero, che SQLite puo'
+    ridare a una persona nuova. Inviti e abbinamenti del telefono, che valgono solo per lei, si eliminano."""
+    eventi = Evento.__table__
+    conn.execute(eventi.update().where(eventi.c.persona_id == persona.id)
+                 .values(persona_nome=f"{persona.nome} {persona.cognome}", persona_id=None))
+    for tabella in (InvitoBle.__table__, RichiestaAbbinamentoBle.__table__):
+        conn.execute(tabella.delete().where(tabella.c.persona_id == persona.id))
 
 
 # ---------- Aperture remote ----------

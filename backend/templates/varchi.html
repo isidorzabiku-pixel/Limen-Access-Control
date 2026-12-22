@@ -238,7 +238,7 @@
         <div class="passaggio">
           <span class="pallino {{ info_esito[1] }}"></span>
           <div class="passaggio-testo">
-            <div>{% if e.persona %}{{ e.persona.nome }} {{ e.persona.cognome }}{% elif e.media_codice %}{{ t("Codice %(p1)s", p1=e.media_codice) }}{% else %}{{ t("Sconosciuto") }}{% endif %}</div>
+            <div>{% if e.nome_persona %}{{ e.nome_persona }}{% elif e.media_codice %}{{ t("Codice %(p1)s", p1=e.media_codice) }}{% else %}{{ t("Sconosciuto") }}{% endif %}</div>
             <div class="muted{{ ' passaggio-ko' if info_esito[1] == 'err' }}">{{ info_esito[0] }}{% if e.dettaglio %} &middot; {{ e.dettaglio }}{% endif %}</div>
           </div>
           <span class="muted passaggio-ora">{{ e.timestamp|ora('%d/%m %H:%M') }}</span>

@@ -87,6 +87,7 @@ COLONNE_AGGIUNTE = {
         "gestito_at": "DATETIME",
         "dettaglio": "VARCHAR(120)",    # es. "Lettore 2", nome dell'ingresso/uscita
         "varco_nome": "VARCHAR(100)",   # nome del varco eliminato: i suoi passaggi restano nel registro
+        "persona_nome": "VARCHAR(201)",  # nome della persona eliminata: idem
     },
 }
 
@@ -112,6 +113,14 @@ def _migra_schema():
             conn.execute(text(
                 "UPDATE eventi SET media_numero = (SELECT m.numero FROM access_media m WHERE m.codice = eventi.media_codice "
                 "AND m.numero IS NOT NULL AND m.numero <> '') WHERE media_numero IS NULL AND media_codice LIKE 'DF-%'"))
+
+
+def _stacca_passaggi_orfani():
+    """Passaggi di persone e varchi eliminati prima che se ne conservasse il nome: il nome non si recupera, ma si evita che
+    finiscano a una persona o a un varco nuovo con lo stesso numero. Senza orfani non fa nulla."""
+    with engine.begin() as conn:
+        conn.execute(text("UPDATE eventi SET persona_id = NULL WHERE persona_id IS NOT NULL AND persona_id NOT IN (SELECT id FROM persone)"))
+        conn.execute(text("UPDATE eventi SET varco_nome = '#' || varco_id WHERE varco_nome IS NULL AND varco_id NOT IN (SELECT id FROM varchi)"))
 
 
 def _migra_policy_multi_varco():
@@ -189,6 +198,7 @@ app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, https_only=os.e
 # Crea le tabelle se non esistono già (per iniziare; poi si passa ad Alembic se serve)
 Base.metadata.create_all(bind=engine)
 _migra_schema()
+_stacca_passaggi_orfani()
 _migra_policy_multi_varco()
 
 

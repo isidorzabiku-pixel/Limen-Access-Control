@@ -52,7 +52,7 @@ def credenziali_sconosciute_recenti(db: Session, quante: int = 8, giorni: int = 
     for e in eventi:
         if e.media_codice not in visti:
             visti[e.media_codice] = {"codice": e.media_codice, "timestamp": e.timestamp,
-                                      "varco": e.varco.nome if e.varco else "", "volte": 0}
+                                      "varco": e.nome_varco, "volte": 0}
         visti[e.media_codice]["volte"] += 1
     if not visti:
         return []

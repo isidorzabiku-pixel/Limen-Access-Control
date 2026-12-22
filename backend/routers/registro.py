@@ -65,12 +65,12 @@ def query_eventi(db: Session, f: dict):
         fine = tempo.locale_a_utc(datetime.combine(f["a"] + timedelta(days=1), datetime.min.time()))
         query = query.filter(Evento.timestamp < fine)
     if f["varco"]:
-        query = query.filter(Evento.varco_id == f["varco"])
+        query = query.filter(Evento.varco_id == f["varco"], Evento.varco_nome.is_(None))   # non i passaggi di un varco eliminato con lo stesso numero
     for parola in f["q"].split():
         like = f"%{parola}%"
         # N° tessera DESFire: «123» trova anche i passaggi della tessera «000123» (il numero registrato nel passaggio)
         query = query.filter(or_(
-            Persona.nome.ilike(like), Persona.cognome.ilike(like), Evento.media_codice.ilike(like),
+            Persona.nome.ilike(like), Persona.cognome.ilike(like), Evento.persona_nome.ilike(like), Evento.media_codice.ilike(like),
             (cast(Evento.media_numero, Integer) == int(parola)) if parola.isdigit() and len(parola) < 15 else false(),
         ))
     if f["esito"] == "concessi":
@@ -124,8 +124,8 @@ def genera_csv(eventi) -> str:
         etichetta = ESITO_INFO.get(e.esito, (e.esito.value, ""))[0]
         w.writerow([
             tempo.formatta(e.timestamp),
-            _cella_sicura(e.varco.nome if e.varco else ""),
-            _cella_sicura(f"{e.persona.nome} {e.persona.cognome}" if e.persona else ""),
+            _cella_sicura(e.nome_varco),
+            _cella_sicura(e.nome_persona),
             _cella_sicura(f"DESFire N° {e.media_numero or '?'} ({e.media_codice})"
                           if desfire_service.e_codice_desfire(e.media_codice) else e.media_codice),
             etichetta + (t(" · %(dettaglio)s", dettaglio=e.dettaglio) if e.dettaglio else ""),

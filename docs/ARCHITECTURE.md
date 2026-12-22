@@ -24,6 +24,8 @@ Implementation: master `backend/services/udp_agent.py` (docstring at the top of 
 - **Pairing**: a slave without a key sends `PR|id|ts|nonce` (unsigned, carries no secrets). The admin presses "Pair" in the Gates page; the master sends `PA|id|ts|nonce|key`. The key travels in clear **once** on the LAN (do this only on the dedicated VLAN).
 - **Reliable events**: persistent queue in the slave, retransmitted until the master replies `AE`; the master deduplicates with `Varco.ultimo_evento_seq`.
 - **Known limitations**: no encryption (badge codes travel in clear, signed); anti-replay only via a 30 s time window, not a counter.
+- **History (22/12)**: deleting a person writes the name in `eventi.persona_nome` and clears `persona_id` (`models._conserva_passaggi`); deleting a gate writes `eventi.varco_nome`. SQLite can reuse the number of a deleted row, so always show `Evento.nome_persona` / `nome_varco`, and filter by gate with `varco_nome IS NULL`.
+- **Sessions (22/12)**: the session holds a fingerprint of the password hash (`auth._impronta_password`): changing the password or deleting the user closes the other sessions.
 
 ## The cache (what the slave decides on)
 Built in `udp_agent.py` (`invia_cache`, `_costruisci_autorizzazioni_varco`, `spezza_cache`; periodic sending in `_loop_cache_periodica`). It contains: open duration, gate enabled, master time and time zone,

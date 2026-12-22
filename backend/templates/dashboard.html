@@ -106,7 +106,7 @@
       {% for e in eventi %}
       {% set etichetta, classe = esito_info.get(e.esito, (e.esito.value, 'err')) %}
       {% set allarme = e.esito.value in ('porta_forzata', 'porta_lasciata_aperta') %}
-      <a class="feed-row feed-link" href="/monitoraggio?{{ 'esito=allarmi' if allarme else ('q=' ~ (e.persona.cognome if e.persona else (e.media_codice or ''))) }}">
+      <a class="feed-row feed-link" href="/monitoraggio?{{ 'esito=allarmi' if allarme else ('q=' ~ (e.persona.cognome if e.persona else (e.persona_nome or e.media_codice or ''))) }}">
         <div class="feed-icon {{ 'warn' if allarme else classe }}">
           {% if allarme %}
           <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 1.8c-1.8 0-3 1.4-3 3.3 0 2.5-.5 3.5-1.5 4.7h9c-1-1.2-1.5-2.2-1.5-4.7 0-1.9-1.2-3.3-3-3.3Z"/><path d="M5.8 11.5a1.7 1.7 0 0 0 3.4 0"/></svg>
@@ -119,8 +119,8 @@
           {% endif %}
         </div>
         <div class="feed-main">
-          <div class="feed-title">{{ e.varco.nome if e.varco else (e.varco_nome or "—") }}</div>
-          <div class="feed-sub">{{ etichetta }}{% if e.dettaglio %} &middot; {{ e.dettaglio }}{% endif %}{% if e.media_codice is telefono %} &middot; {{ t("Mobile") }}{% elif e.media_codice is desfire %} &middot; {{ t("DESFire") }} <span class="mono">{{ numero_evento(e) or '?' }}</span>{% elif e.media_codice %} &middot; <span class="mono">{{ e.media_codice }}</span>{% endif %}{% if e.persona %} &middot; {{ e.persona.nome }} {{ e.persona.cognome }}{% endif %}</div>
+          <div class="feed-title">{{ e.nome_varco or "—" }}</div>
+          <div class="feed-sub">{{ etichetta }}{% if e.dettaglio %} &middot; {{ e.dettaglio }}{% endif %}{% if e.media_codice is telefono %} &middot; {{ t("Mobile") }}{% elif e.media_codice is desfire %} &middot; {{ t("DESFire") }} <span class="mono">{{ numero_evento(e) or '?' }}</span>{% elif e.media_codice %} &middot; <span class="mono">{{ e.media_codice }}</span>{% endif %}{% if e.nome_persona %} &middot; {{ e.nome_persona }}{% endif %}</div>
         </div>
         <div class="feed-time">{{ e.timestamp|ora("%H:%M:%S") }}</div>
       </a>

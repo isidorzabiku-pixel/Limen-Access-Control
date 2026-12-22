@@ -81,7 +81,6 @@ The operation travels in the cache (compact field `fn`) and the slave applies it
 ### Limits to know about
 
 - Slaves decide locally: the anti-passback block works because the master marks in the cache who is inside; the cache must therefore be sent again after every passage (the master does this).
-- The cache has no replay protection (known, to be addressed together with possible encryption).
 - A daylight saving time change is picked up at the next cache.
 - The alarm arming does not replace the intrusion alarm panel, and the release for regulation-compliant evacuation remains hardware: the software does not replace it. The command to an output from the panel is fire-and-forget (like remote opening) and the state shown is the last one reported by the device.
 - "Inside now" is reliable only if every counted entry gate has a corresponding counted exit gate (or an exit reader on the same gate); whoever leaves without swiping stays "inside" until they pass through an exit or you remove them by hand.
