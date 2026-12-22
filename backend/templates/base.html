@@ -61,6 +61,7 @@
     h2 { font-size: var(--fs-lg); }
     .page-head { display:flex; align-items:center; gap: var(--space-3); flex-wrap:wrap; margin: 0 0 var(--space-2); }
     .page-head .page-head-right { margin-left:auto; }
+    .page-head-azioni { display:flex; gap: var(--space-2); flex-wrap:wrap; justify-content:flex-end; align-items:center; }
     /* Schede (tab) dentro un drawer o una card: markup in varchi.html, comportamento in JS sotto. */
     .schede-lista { display:flex; gap:1.5rem; border-bottom:1px solid var(--border); margin:0 0 1.25rem; }
     button.scheda-btn { background:none; border:0; border-bottom:2px solid transparent; border-radius:0; margin-bottom:-1px; padding:0.7rem 0 0.65rem; min-height:2.75rem; color:var(--muted); font-weight:600; font-size:0.9rem; cursor:pointer; }
@@ -609,6 +610,7 @@
       .nav-item { flex: 1 1 0; min-width:0; flex-direction:column; justify-content:center; gap:0.2rem; padding:0.45rem 0.1rem; margin:0; font-size:0.62rem; text-align:center; transform:none !important; }
       .nav-item .nav-label { flex:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; display:block; line-height:1.15; }
       body.nav-aperto .nav-item .nav-label { white-space:normal; }
+      body:not(.nav-aperto) .nav-item { flex:1 1 auto; }   /* le voci lunghe prendono più spazio, niente nomi tagliati */
       .nav-item::before { display:none; }
       .nav-item.active::after { content:""; position:absolute; top:0; left:30%; right:30%; height:3px; border-radius:0 0 3px 3px; background:var(--accent); }
       .nav-secondario { display:none; }

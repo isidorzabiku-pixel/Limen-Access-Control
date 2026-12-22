@@ -52,7 +52,7 @@
   <div class="gruppo-testa">
     <strong>{{ g.nome }}</strong>
     <span class="muted">{{ t("1 persona") if g.persone|length == 1 else t("%(n)s persone", n=g.persone|length) }}</span>
-    <span class="gruppo-azioni">
+    <span class="gruppo-azioni azioni-riga">
       <a class="button ghost" href="/gruppi?modifica={{ g.id }}#gruppo-{{ g.id }}">{{ t("Modifica") }}</a>
       <form action="/gruppi/{{ g.id }}/delete" method="post" class="inline">
         <button type="submit" class="danger"
@@ -64,11 +64,11 @@
     </span>
   </div>
 
-  <form action="/gruppi/{{ g.id }}/policy" method="post" style="margin-top:0.85rem">
+  <form action="/gruppi/{{ g.id }}/policy" method="post" style="margin-top:0.85rem" data-salva-se-cambia>
     <p class="muted" style="margin:0 0 0.5rem">{{ t("Regole assegnate a tutte le persone del gruppo:") }}</p>
     {{ tag_picker('policy_id', policy_per_gruppo[g.id].selezionate, policy_per_gruppo[g.id].disponibili,
          t('Nessuna regola disponibile: creane una nella pagina Regole di accesso.')) }}
-    <button type="submit" style="margin-top:0.6rem">{{ t("Salva regole") }}</button>
+    <button type="submit" class="ghost" style="margin-top:0.6rem" disabled>{{ t("Salva regole") }}</button>
   </form>
 </div>
 {% endif %}
@@ -84,4 +84,16 @@
   .azioni-modifica { display:flex; gap: var(--space-2); align-items:center; }
   .gruppo-modifica { border-color: rgba(56,189,248,0.45); }
 </style>
+<script>
+  // «Salva regole» si accende solo se la scelta cambia rispetto a quella salvata.
+  document.querySelectorAll('form[data-salva-se-cambia]').forEach(function (f) {
+    var bottone = f.querySelector('button[type="submit"]'), chips = f.querySelector('.tag-picker-chips');
+    function scelta() { return Array.prototype.map.call(chips.querySelectorAll('input:checked'), function (i) { return i.value; }).sort().join(); }
+    var iniziale = scelta();
+    new MutationObserver(function () {
+      var uguale = scelta() === iniziale;
+      bottone.disabled = uguale; bottone.classList.toggle('ghost', uguale);
+    }).observe(chips, { childList: true });
+  });
+</script>
 {% endblock %}

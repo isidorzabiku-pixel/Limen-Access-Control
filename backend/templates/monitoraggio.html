@@ -54,6 +54,22 @@
 </dialog>
 
 <style>
+  /* Telefono: ogni passaggio in tre righe, senza etichette. */
+  @media (max-width: 720px) {
+    #mon-tabella tr[data-id] { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0.2rem 0.75rem; align-items:center; }
+    #mon-tabella tr[data-id] td { display:block; width:auto; padding:0; text-align:left; }
+    #mon-tabella tr[data-id] td::before { content:none; }
+    #mon-tabella tr[data-id] td:nth-child(1) { grid-area:1 / 2; justify-self:end; color:var(--muted); font-size:var(--fs-xs); }
+    #mon-tabella tr[data-id] td:nth-child(2) { grid-area:2 / 1; color:var(--muted); }
+    #mon-tabella tr[data-id] td:nth-child(3) { grid-area:1 / 1; font-weight:600; }
+    #mon-tabella tr[data-id] td:nth-child(4) { grid-area:3 / 1; }
+    #mon-tabella tr[data-id] td:nth-child(5) { grid-area:2 / 2; justify-self:end; text-align:right; }
+    #mon-tabella tr[data-id] td:nth-child(5):has(details[open]) { grid-area:4 / 1 / auto / -1; justify-self:stretch; }
+    #mon-tabella tr[data-id] td.mon-azione { grid-area:3 / 2; justify-self:end; width:auto; padding:0; }
+    #mon-tabella tr[data-id] td.mon-azione:empty { display:none; }
+    #mon-tabella .mon-apri { width:2.4rem; padding:0; height:2rem; }
+    #mon-tabella .mon-apri-testo { display:none; }
+  }
   #mon-tabella tbody tr.mon-nuova { animation: mon-evidenzia 2.2s ease-out 1; }
   @keyframes mon-evidenzia { from { background: rgba(56,189,248,0.22); } to { background: transparent; } }
   .mon-assegna summary { cursor:pointer; color: var(--accent); font-size: var(--fs-xs); margin-top:0.35rem; list-style:none; }

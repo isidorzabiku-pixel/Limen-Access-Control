@@ -13,7 +13,7 @@ The server uses the master's fixed IP; after a `git pull` a restart is needed. N
 
 ## Docker (master on Linux)
 `docker compose up -d --build` (files: `Dockerfile`, `docker-compose.yml` in the root). **Host** network (UDP 57990 to the ESP32s without port mappings), HTTPS on **https://<server-ip>:8443**. Database, certificates and session key live in the `limen-data` volume (`/data`, variable `LIMEN_DATA`): they survive updates. First login: **admin / admin**; the web app shows a warning until the password is changed (System properties). Update: `git pull && docker compose up -d --build`. Backup: "Download backup" in System properties, or `docker run --rm -v <volume>:/d -v $PWD:/b alpine tar czf /b/limen-dati.tgz -C /d .` (Compose prefixes the volume with the folder name, e.g. `limen-access-control_limen-data`: check with `docker volume ls`). Real certificate: put `cert.pem` and `key.pem` in `/data/certs`.
-**Not yet verified on a real server**: the container was written without access to a Docker daemon. Windows/Mac: Docker Desktop's host network is unreliable; for Windows the planned route is an installer with Python included (to do).
+Tested on a Raspberry Pi (29/10). Windows/Mac: Docker Desktop's host network is unreliable; for Windows the planned route is an installer with Python included (to do).
 
 ## ESP32 firmware
 - Build/flash: PlatformIO (VS Code extension or CLI) from `firmware/esp32`: `python -m platformio run -t upload --upload-port COMx`.

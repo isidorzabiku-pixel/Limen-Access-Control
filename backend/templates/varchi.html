@@ -7,6 +7,7 @@
   <h1>{{ t("Varchi") }}{% call aiuto() %}{{ t("Un varco = configurazione + dispositivo, nello stesso posto.") }}{% endcall %}</h1>
   <span class="badge info">{{ t("%(p1)s tot", p1=varchi|length) }}</span>
   {% if offline_count > 0 %}<span class="badge err">{{ t("%(p1)s offline", p1=offline_count) }}</span>{% endif %}
+  <div class="page-head-right">{{ scarica_dati_button(request, '/varchi', 'bottone') }}</div>
 </header>
 
 <style>
@@ -16,7 +17,7 @@
   .riga-varco:hover .riga-apri { color: var(--text); }
 </style>
 
-{{ scarica_dati_button(request, '/varchi') }}
+{{ scarica_dati_button(request, '/varchi', 'esiti') }}
 
 {% set modo_err = request.query_params.get('errore') %}
 {% if modo_err == 'sblocco_senza_fascia' %}

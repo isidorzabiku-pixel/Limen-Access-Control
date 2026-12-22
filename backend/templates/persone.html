@@ -10,10 +10,13 @@
   <h1>{{ t('Visitatori') if visitatori else t('Persone') }}{% call aiuto() %}{% if visitatori %}{{ t("Chi entra solo per un periodo. La scadenza è obbligatoria: dopo, i suoi badge non funzionano.") }}{% else %}{{ t("Premi «Proprietà» per gruppi, regole e badge di ogni persona.") }}{% endif %}{% endcall %}</h1>
   <span class="badge info">{{ t("%(p1)s tot", p1=persone|length) }}</span>
   {% if ns.senza_badge > 0 %}<span class="badge warning">{{ t("%(p1)s senza credenziali attive", p1=ns.senza_badge) }}</span>{% endif %}
-  {% if user.is_admin and not visitatori %}<a class="button ghost" href="/persone?pulisci=1" style="margin-left:auto">{{ t("Pulisci tessera") }}</a>{% endif %}
+  <div class="page-head-right page-head-azioni">
+    {% if user.is_admin and not visitatori %}<a class="button ghost" href="/persone?pulisci=1">{{ t("Pulisci tessera") }}</a>{% endif %}
+    {{ scarica_dati_button(request, base, 'bottone') }}
+  </div>
 </header>
 
-{{ scarica_dati_button(request, base) }}
+{{ scarica_dati_button(request, base, 'esiti') }}
 
 {% set errore_persone = request.query_params.get('errore') %}
 {% if errore_persone == 'badge_duplicato' %}
@@ -239,8 +242,8 @@
     </div>
     <div class="cred">
       {% for c in r.chips %}
-      <span class="chip {{ c.tipo }}{{ t(' spenta') if c.spenta }}" title="{{ c.etichetta }}{{ t(' (il PIN si vede solo nel dettaglio della persona)') if c.tipo == 'pin' else ' ' ~ c.codice }}{{ t(' – disattivata o scaduta') if c.spenta }}">
-        {{ icona_cred(c.tipo) }}<span class="tipo">{{ c.etichetta }}</span><code>{{ c.codice }}</code>
+      <span class="chip {{ c.tipo }}{{ t(' spenta') if c.spenta }}" title="{{ c.etichetta }}{{ t(' (il PIN si vede solo nel dettaglio della persona)') if c.tipo == 'pin' else ('' if c.tipo == 'ble' else ' ' ~ c.codice) }}{{ t(' – disattivata o scaduta') if c.spenta }}">
+        {{ icona_cred(c.tipo) }}<span class="tipo">{{ c.etichetta }}</span>{% if c.tipo != 'ble' %}<code>{{ c.codice }}</code>{% endif %}
         {% if c.scade %}<span class="nota-chip">{{ t("scade %(p1)s", p1=c.scade|ora('%d/%m')) }}</span>{% elif c.non_ancora %}<span class="nota-chip">{{ t("non ancora valida") }}</span>{% endif %}
       </span>
       {% else %}
@@ -492,7 +495,7 @@
       <summary>
         <span class="ta-ic">{{ icona_cred(tipo_m) }}</span>
         <span style="min-width:0"><div class="ta-tipo">{{ dict(tipi_cred).get(tipo_m, tipo_m) }}</div>
-          <div class="ta-num">{% if tipo_m == 'pin' %}••••{% elif tipo_m == 'ble' %}{{ m.codice[:8] }}…{% elif tipo_m == 'desfire' %}N° {{ m.numero }}{% else %}{{ m.codice }}{% endif %}</div></span>
+          <div class="ta-num">{% if tipo_m == 'pin' %}••••{% elif tipo_m == 'ble' %}{% elif tipo_m == 'desfire' %}N° {{ m.numero }}{% else %}{{ m.codice }}{% endif %}</div></span>
         {% if not m.attivo %}<span class="badge err">{{ t("disattivo") }}</span>
         {% elif scaduto %}<span class="badge err">{{ t("scaduto") }}</span>
         {% elif m.valido_da and m.valido_da > adesso %}<span class="badge warning">{{ t("non ancora valido") }}</span>
@@ -520,7 +523,7 @@
           <span class="spazio"></span>
           <form action="/media/{{ m.id }}/elimina" method="post" class="inline">
             <button type="submit" class="danger"
-                    data-conferma="{{ t('Stai per eliminare questo titolo di accesso (%(p1)s). Smetterà subito di aprire i varchi. L\'operazione non è reversibile.', p1=(dict(tipi_cred).get(tipo_m, tipo_m) if tipo_m == 'pin' else ('N° ' ~ m.numero if tipo_m == 'desfire' else m.codice))) }}"
+                    data-conferma="{{ t('Stai per eliminare questo titolo di accesso (%(p1)s). Smetterà subito di aprire i varchi. L\'operazione non è reversibile.', p1=(dict(tipi_cred).get(tipo_m, tipo_m) if tipo_m == 'pin' else ('N° ' ~ m.numero if tipo_m == 'desfire' else (t('Mobile') if tipo_m == 'ble' else m.codice)))) }}"
                     data-conferma-titolo="{{ t('Eliminare il titolo di accesso?') }}"
                     data-conferma-azione="{{ t('Elimina titolo') }}">{{ t("Elimina") }}</button>
           </form>

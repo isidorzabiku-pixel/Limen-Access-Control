@@ -54,12 +54,13 @@
   .card-foot-link { font-size:0.8rem; }
 </style>
 
+{{ scarica_dati_button(request, '/', 'esiti') }}
 <div class="dash-header">
   <div>
     <h1>{{ t("Dashboard") }}</h1>
     <span class="muted">{{ oggi_label }}</span>
   </div>
-  <div>{{ scarica_dati_button(request, '/') }}</div>
+  <div>{{ scarica_dati_button(request, '/', 'bottone') }}</div>
 </div>
 
 <div class="stat-grid" style="margin-bottom:1.25rem;">

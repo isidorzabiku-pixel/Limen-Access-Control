@@ -53,7 +53,8 @@
   redirect_to: path su cui tornare dopo l'invio (così il bottone funziona
   identico su Varchi, Persone e Dashboard).
 #}
-{% macro scarica_dati_button(request, redirect_to) %}
+{% macro scarica_dati_button(request, redirect_to, parte='tutto') %}
+{% if parte != 'bottone' %}
 {% set esito = request.query_params.get('scaricato') %}
 {% set confermati = request.query_params.get('confermati', '0') %}
 {% set totali = request.query_params.get('totali', '0') %}
@@ -78,10 +79,13 @@
   {{ t("Invio dati ai dispositivi non riuscito. Riprova.") }}
 </div>
 {% endif %}
-<form method="post" action="/varchi/scarica-dati" style="display:block; margin:0 0 1rem;">
+{% endif %}
+{% if parte != 'esiti' %}
+<form method="post" action="/varchi/scarica-dati" style="margin:0;">
   <input type="hidden" name="redirect_to" value="{{ redirect_to }}">
   <button type="submit"{% if not dati_stato().da_inviare %} class="ghost"{% endif %}>{{ t("Invia dati ai dispositivi") }}</button>
 </form>
+{% endif %}
 {% endmacro %}
 
 {# Stato vuoto: cosa manca, perche' e' normale, e il passo successivo come pulsante.
