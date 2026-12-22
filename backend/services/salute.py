@@ -159,8 +159,10 @@ def controlli_varco(varco: Varco, adesso: Optional[datetime] = None) -> list[dic
     if varco.ultima_cache_versione is None:
         out.append(_c(f"v{varco.id}-cache", t("%(nome)s: dati badge", nome=nome), "warning", t("La cache non e' ancora stata inviata."), (t("Invia dati"), "/varchi", False)))
     elif varco.ultima_cache_confermata != varco.ultima_cache_versione:
-        out.append(_c(f"v{varco.id}-cache", t("%(nome)s: dati badge", nome=nome), "warning" if getattr(varco, "online", False) else "error",
-                      t("L'ultima cache inviata non e' stata confermata dal dispositivo: potrebbe avere dati vecchi."), (t("Invia dati"), "/varchi", False)))
+        # Se e' spento il problema e' gia' «dispositivo» (come nella pagina Alert): non si conta due volte.
+        if getattr(varco, "online", False):
+            out.append(_c(f"v{varco.id}-cache", t("%(nome)s: dati badge", nome=nome), "warning",
+                          t("L'ultima cache inviata non e' stata confermata dal dispositivo: potrebbe avere dati vecchi."), (t("Invia dati"), "/varchi", False)))
     else:
         out.append(_c(f"v{varco.id}-cache", t("%(nome)s: dati badge", nome=nome), "ok", t("Cache consegnata e confermata.")))
     # orologio
